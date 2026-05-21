@@ -1,0 +1,86 @@
+paths:
+  /results:
+    post:
+      tags: [Results]
+      summary: Gửi kết quả sau khi hoàn thành game
+      description: |
+        Lưu kết quả, cập nhật UserSkillProgress.
+        Nếu đạt **3★**, tự động mở 1 sticker ngẫu nhiên và trả về `newStickerIndex`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skillId, levelId, score, stars]
+              properties:
+                skillId:        { type: string, example: f04, description: "f01–f09" }
+                levelId:        { type: integer, example: 2 }
+                score:          { type: integer, example: 9, description: Số câu đúng }
+                totalQuestions: { type: integer, example: 10, default: 10 }
+                stars:          { type: integer, example: 3, minimum: 1, maximum: 3 }
+                durationMs:     { type: integer, example: 45000, description: Thời gian làm bài (ms) }
+      responses:
+        '201':
+          description: Lưu thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      result:          { $ref: '#/components/schemas/GameResult' }
+                      newStickerIndex:
+                        type: integer
+                        nullable: true
+                        example: 12
+                        description: Index sticker mới mở (null nếu không đạt 3★ hoặc đã mở hết)
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /results/me:
+    get:
+      tags: [Results]
+      summary: Lịch sử các lần chơi của user (paginated)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+        - name: skillId
+          in: query
+          schema: { type: string }
+          example: f04
+          description: Lọc theo skill cụ thể
+      responses:
+        '200':
+          description: Danh sách kết quả
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      results:
+                        type: array
+                        items: { $ref: '#/components/schemas/GameResult' }
+                      pagination:
+                        type: object
+                        properties:
+                          page:       { type: integer, example: 1 }
+                          limit:      { type: integer, example: 20 }
+                          total:      { type: integer, example: 42 }
+                          totalPages: { type: integer, example: 3 }

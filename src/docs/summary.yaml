@@ -1,0 +1,117 @@
+paths:
+  /summary/me:
+    get:
+      tags: [Summary]
+      summary: Tổng quan tiến độ học tập
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Tổng quan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      totalSkills:       { type: integer, example: 5 }
+                      totalGames:        { type: integer, example: 32 }
+                      totalStars:        { type: integer, example: 11 }
+                      maxPossibleStars:  { type: integer, example: 15 }
+                      completionPercent: { type: integer, example: 73 }
+
+  /summary/me/skills:
+    get:
+      tags: [Summary]
+      summary: Tiến độ từng skill chi tiết
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Danh sách skill progress
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      skills:
+                        type: array
+                        items: { $ref: '#/components/schemas/UserSkillProgress' }
+
+  /summary/me/streak:
+    get:
+      tags: [Summary]
+      summary: Chuỗi ngày học liên tiếp
+      description: Có grace period — nếu hôm nay chưa chơi, vẫn tính streak từ hôm qua.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Số ngày streak
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      streak: { type: integer, example: 7 }
+
+  /summary/me/weekly:
+    get:
+      tags: [Summary]
+      summary: Thống kê 7 ngày gần nhất
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Dữ liệu từng ngày
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      weekly:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date:  { type: string, format: date, example: '2026-05-20' }
+                            games: { type: integer, example: 4 }
+                            stars: { type: integer, example: 10 }
+
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: Bảng xếp hạng top 20 theo tổng sao
+      responses:
+        '200':
+          description: Top 20 user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      leaderboard:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            userId:      { type: string }
+                            name:        { type: string, example: Bé Khuê }
+                            avatar:      { type: string, example: "🦄" }
+                            totalStars:  { type: integer, example: 27 }
+                            totalSkills: { type: integer, example: 9 }

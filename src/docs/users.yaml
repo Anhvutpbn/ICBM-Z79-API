@@ -1,0 +1,67 @@
+paths:
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Lấy profile của user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: 665f1a2b3c4d5e6f7a8b9c0d
+      responses:
+        '200':
+          description: Profile user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '404':
+          description: Không tìm thấy user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    put:
+      tags: [Users]
+      summary: Cập nhật name hoặc avatar (chỉ sửa được profile của chính mình)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:   { type: string, example: Bé Khuê 2 }
+                avatar: { type: string, example: "🦄" }
+      responses:
+        '200':
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+        '403':
+          description: Không có quyền sửa profile người khác
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,29 @@
+paths:
+  /stickers/me:
+    get:
+      tags: [Stickers]
+      summary: Danh sách sticker đã mở khóa
+      description: |
+        Trả về danh sách index (0–59) của các sticker đã mở.
+        Index tương ứng với mảng `kAllStickers` trong Flutter app.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Sticker đã mở
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      unlockedIndices:
+                        type: array
+                        items: { type: integer }
+                        example: [0, 5, 12, 35]
+                        description: Index trong danh sách 60 sticker, theo thứ tự mở
+                      count:
+                        type: integer
+                        example: 4

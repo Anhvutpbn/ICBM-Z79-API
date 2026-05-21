@@ -5,6 +5,7 @@ export interface IUser extends Document {
   name: string;
   avatar: string;
   passwordHash: string;
+  refreshToken?: string | null;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -13,6 +14,7 @@ const UserSchema = new Schema<IUser>(
     name:         { type: String, required: true, trim: true },
     avatar:       { type: String, default: '😊' },
     passwordHash: { type: String, required: true },
+    refreshToken: { type: String, default: null },
   },
   { timestamps: true }
 );
